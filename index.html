@@ -16,7 +16,7 @@ body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;backgrou
 main{max-width:640px;margin:auto;padding:12px}
 h2{margin:6px 0 10px;font-size:18px}h3{margin:0 0 10px}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--mu);font:inherit;font-size:13px}
+nav button{flex:1;padding:12px 2px;border:0;background:none;color:var(--mu);font:inherit;font-size:12px}
 nav button.on{color:var(--pr);font-weight:700}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;overflow-wrap:anywhere}
 .grid,.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -37,6 +37,9 @@ button{font:inherit}
 .chip{display:inline-block;padding:3px 8px;margin:2px;border:1px solid var(--bd);border-radius:12px;font-size:13px}
 .tag{font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid var(--bd)}
 svg path,svg circle{cursor:pointer}
+.th{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);margin:2px;background:var(--bg)}
+.tw{position:relative;display:inline-block}.tw b{position:absolute;top:0;right:0;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;font-size:12px;line-height:20px;cursor:pointer}
+#lb{position:fixed;inset:0;background:#000d;z-index:30;display:flex;align-items:center;justify-content:center}#lb img{max-width:96%;max-height:92%}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:8px 14px;border-radius:8px;z-index:20}
 </style>
 </head>
@@ -45,6 +48,7 @@ svg path,svg circle{cursor:pointer}
 <nav id="nav"></nav>
 <div id="mo" hidden></div>
 <div id="toast" hidden></div>
+<div id="lb" hidden></div>
 <script>
 const K='sono_v1',$=s=>document.querySelector(s),o=(a,f)=>a.map(f).join('');
 let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
@@ -56,10 +60,10 @@ const fd=d=>d?d.split('-').reverse().join('/'):'',days=(a,b)=>Math.round((new Da
 const G=id=>S.g.find(x=>x.id==id),lbl=e=>{const g=G(e.g)||{n:'?',s:[]},s=g.s.find(x=>x.id==e.s);return esc(g.n)+(s?' › '+esc(s.n):'')};
 const calc=x=>{const p=x.pay.reduce((a,b)=>a+b.a,0),i=x.r?x.a*x.r/100*Math.max(0,days(x.date,today()))/(x.u=='y'?365:30):0;return{p,i,left:Math.max(0,x.a+i-p)}};
 let tab='ov',F={},st={t:'out',from:today().slice(0,8)+'01',to:today(),g:''};
-const TABS=[['ov','Tổng quan'],['db','Sổ nợ'],['tc','Thu chi'],['tk','Thống kê']];
+const TABS=[['ov','Tổng quan'],['db','Sổ nợ'],['tc','Thu chi'],['tk','Thống kê'],['bk','Sao lưu']];
 const toast=m=>{const t=$('#toast');t.textContent=m;t.hidden=false;setTimeout(()=>t.hidden=true,2000)};
-const M=h=>{$('#mo').innerHTML='<div class="box">'+h+'</div>';$('#mo').hidden=false},X=()=>{$('#mo').hidden=true};
-const box=h=>{$('#mo .box').innerHTML=h};
+const M=h=>{$('#mo').innerHTML='<div class="box">'+h+'</div>';$('#mo').hidden=false;renderIm()},X=()=>{$('#mo').hidden=true};
+const box=h=>{$('#mo .box').innerHTML=h;renderIm()};
 const V={};
 V.ov=()=>{const ds=S.d.map(d=>({d,...calc(d)})),sm=(dir,k)=>ds.reduce((a,x)=>a+x[k],0),m=today().slice(0,7),ms=t=>S.e.filter(e=>e.t==t&&e.date.slice(0,7)==m).reduce((a,e)=>a+e.a,0);
 const soon=ds.filter(x=>x.d.due&&x.left>1&&days(today(),x.d.due)<=7).sort((a,b)=>a.d.due<b.d.due?-1:1);
@@ -81,6 +85,28 @@ return`<h2>Thống kê</h2><div class="seg"><button data-a="st" data-i="in" clas
 <div class="row"><label>Từ ngày<input type="date" data-q="from" value="${st.from}"></label><label>Đến ngày<input type="date" data-q="to" value="${st.to}"></label></div>
 <label>Nhóm tổng<select data-q="g"><option value="">Tất cả nhóm tổng</option>${o(S.g.filter(g=>g.t==st.t),g=>`<option value="${g.id}" ${g.id==st.g?'selected':''}>${esc(g.n)}</option>`)}</select></label>
 ${tot?`<div class="card"><svg viewBox="0 0 200 200" style="width:100%;max-width:260px;display:block;margin:auto">${pie}</svg><div id="pinfo" class="mu" style="text-align:center;margin:8px 0">Tổng ${money(tot)} · bấm vào một phần để xem</div>${o(PD,(x,i)=>`<div class="sp" data-a="sl" data-i="${i}" style="padding:4px 0"><span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${COL[i%10]}"></i> ${esc(x[0])}</span><span>${money(x[1])} · ${(x[1]/tot*100).toFixed(1)}%</span></div>`)}</div>`:'<div class="mu">Không có dữ liệu trong khoảng này.</div>'}`};
+const enc=new TextEncoder(),dec=new TextDecoder(),UM={};let RS;
+const DB=new Promise((r,j)=>{try{const q=indexedDB.open('sono_img',1);q.onupgradeneeded=()=>q.result.createObjectStore('i',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)}catch(e){j(e)}});
+const tx=async(m,f)=>{const db=await DB;return new Promise((r,j)=>{const t=db.transaction('i',m),q=f(t.objectStore('i'));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>j(t.error)})};
+const imP=r=>tx('readwrite',s=>s.put(r)),imG=id=>tx('readonly',s=>s.get(id)),imClr=()=>tx('readwrite',s=>s.clear()),imK=()=>tx('readonly',s=>s.getAllKeys());
+const allIm=()=>new Set(S.e.flatMap(e=>e.im||[]).concat(S.d.flatMap(d=>(d.im||[]).concat(d.pay.flatMap(p=>p.im||[])))));
+const gc=async()=>{try{const u=allIm();for(const k of await imK())if(!u.has(k))await tx('readwrite',s=>s.delete(k))}catch(e){}};
+const d64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.82))}catch(e){return f}}
+async function hydrate(){for(const i of document.querySelectorAll('img[data-im]')){const id=i.dataset.im;if(i.getAttribute('src'))continue;try{if(!UM[id]){const r=await imG(id);if(r)UM[id]=await d64(r.blob)}if(UM[id])i.src=UM[id]}catch(e){}}}
+const thumbs=a=>o(a,id=>`<img class="th" data-im="${id}" data-a="zoom" data-i="${id}">`);
+function renderIm(){const z=$('#imz');if(z)z.innerHTML='<label>Ảnh đính kèm (chọn được nhiều ảnh)</label>'+o(F.im||[],id=>`<span class="tw"><img class="th" data-im="${id}"><b data-a="ri" data-i="${id}">✕</b></span>`)+'<input type="file" accept="image/*" multiple data-up>';hydrate()}
+async function up(inp){try{for(const f of inp.files){const b=await shrink(f),id=uid();await imP({id,blob:b});(F.im=F.im||[]).push(id)}}catch(e){toast('Không lưu được ảnh')}inp.value='';renderIm()}
+const CT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=-1;for(let i=0;i<u.length;i++)c=CT[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0};
+function zipB(fs){const P=[],C=[];let off=0,cs=0;for(const f of fs){const nm=enc.encode(f.n),c=crc(f.u),L=f.u.length,h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46));
+h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,L,true);h.setUint32(22,L,true);h.setUint16(26,nm.length,true);
+d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(8,0x800,true);d.setUint16(14,0x21,true);d.setUint32(16,c,true);d.setUint32(20,L,true);d.setUint32(24,L,true);d.setUint16(28,nm.length,true);d.setUint32(42,off,true);
+P.push(new Uint8Array(h.buffer),nm,f.u);C.push(new Uint8Array(d.buffer),nm);off+=30+nm.length+L;cs+=46+nm.length}
+const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,fs.length,true);e.setUint16(10,fs.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);return new Blob([...P,...C,new Uint8Array(e.buffer)],{type:'application/zip'})}
+function unzip(buf){const u=new Uint8Array(buf),v=new DataView(buf);let i=u.length-22;while(i>=0&&v.getUint32(i,true)!=0x06054b50)i--;if(i<0)throw 0;const n=v.getUint16(i+10,true);let p=v.getUint32(i+16,true);const out={};for(let k=0;k<n;k++){if(v.getUint32(p,true)!=0x02014b50)throw 0;const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),el=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),nm=dec.decode(u.slice(p+46,p+46+nl));if(m)throw 0;const s=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);out[nm]=u.slice(s,s+cs);p+=46+nl+el+cl}return out}
+async function rs(inp){try{const z=unzip(await inp.files[0].arrayBuffer()),j=JSON.parse(dec.decode(z['data.json']));if(!j.g||!j.e||!j.d)throw 0;RS={S:j,z};M(`<h3>Phục hồi dữ liệu?</h3><div class="mu">${j.e.length} khoản thu chi, ${j.d.length} khoản cho mượn, ${Object.keys(z).length-1} ảnh. Dữ liệu hiện tại sẽ bị thay thế.</div><div class="btns"><button data-a="x">Huỷ</button><button class="pri" data-a="rsy">Phục hồi</button></div>`)}catch(e){toast('File không đúng định dạng')}inp.value=''}
+V.bk=()=>`<h2>Sao lưu & phục hồi</h2><div class="card"><div class="mu">Gồm toàn bộ thu chi, sổ nợ và ảnh đính kèm trong một file zip.</div><button class="add pri" data-a="bk">Tải bản sao lưu (zip)</button></div><div class="card"><b>Phục hồi</b><div class="mu">Chọn file zip đã sao lưu từ app này. Dữ liệu hiện tại sẽ bị thay thế.</div><input type="file" accept=".zip,application/zip" data-rs></div>`;
 function render(){$('#nav').innerHTML=o(TABS,t=>`<button data-a="tab" data-i="${t[0]}" class="${tab==t[0]?'on':''}">${t[1]}</button>`);$('#main').innerHTML=V[tab]()}
 function ef(){const gs=S.g.filter(x=>x.t==F.t),g=G(F.g)&&G(F.g).t==F.t?G(F.g):gs[0];if(g)F.g=g.id;
 return`<h3>${F.id?'Sửa khoản':'Thêm khoản'}</h3><div class="seg"><button data-a="ft" data-i="in" class="${F.t=='in'?'on':''}">Thu</button><button data-a="ft" data-i="out" class="${F.t=='out'?'on':''}">Chi</button></div>
@@ -88,48 +114,50 @@ return`<h3>${F.id?'Sửa khoản':'Thêm khoản'}</h3><div class="seg"><button 
 <label>Nhóm con<select data-f="s"><option value="">(không chọn)</option>${o(g?g.s:[],x=>`<option value="${x.id}" ${x.id==F.s?'selected':''}>${esc(x.n)}</option>`)}</select></label>
 <div class="row"><label>Số tiền (₫)<input data-f="a" inputmode="numeric" value="${F.a?(+F.a).toLocaleString('vi-VN'):''}"></label><label>Ngày<input type="date" data-f="date" value="${F.date}"></label></div>
 ${0?`<div class="row"><label>Lãi (%)<input data-f="r" inputmode="decimal" value="${F.r||''}"></label><label>Tính theo<select data-f="u"><option value="m" ${F.u!='y'?'selected':''}>Tháng</option><option value="y" ${F.u=='y'?'selected':''}>Năm</option></select></label></div><label>Hạn trả<input type="date" data-f="due" value="${F.due||''}"></label><div class="mu">Khoản này sẽ tự vào sổ nợ.</div>`:''}
-<label>Ghi chú<input data-f="note" value="${esc(F.note)}"></label><div class="btns"><button data-a="x">Huỷ</button><button class="pri" data-a="sv">Lưu</button></div>`}
-const openEF=e=>{const d=e&&S.d.find(x=>x.eid==e.id);F=e?{...e,a:String(e.a),r:d?d.r:'',u:d?d.u:'m',due:d?d.due:''}:{t:'in',g:'',s:'',a:'',date:today(),note:'',r:'',u:'m',due:''};M(ef())};
-const dv=id=>{const d=S.d.find(x=>x.id==id);if(!d)return;const c=calc(d);F={pa:'',pd:today()};
+<label>Ghi chú<input data-f="note" value="${esc(F.note)}"></label><div id="imz"></div><div class="btns"><button data-a="x">Huỷ</button><button class="pri" data-a="sv">Lưu</button></div>`}
+const openEF=e=>{const d=e&&S.d.find(x=>x.eid==e.id);F=e?{...e,im:[...(e.im||[])],a:String(e.a),r:d?d.r:'',u:d?d.u:'m',due:d?d.due:''}:{im:[],t:'in',g:'',s:'',a:'',date:today(),note:'',r:'',u:'m',due:''};M(ef())};
+const dv=id=>{const d=S.d.find(x=>x.id==id);if(!d)return;const c=calc(d);F={pa:'',pd:today(),im:[]};
 M(`<h3>${esc(d.who)}</h3><div class="card">Gốc: <b>${money(d.a)}</b><br>Ngày: ${fd(d.date)}${d.due?' · Hạn: '+fd(d.due):''}<br>Lãi: ${d.r?d.r+'%/'+(d.u=='y'?'năm':'tháng')+' (đến nay '+money(c.i)+')':'không'}<br>Đã trả: ${money(c.p)}<br>Còn lại: <b>${money(c.left)}</b>${d.note?'<br>'+esc(d.note):''}</div>
-${d.pay.length?'<div class="mu">Lịch sử trả</div>'+o(d.pay,p=>`<div class="sp"><span>${fd(p.d)}</span><span>${money(p.a)}</span></div>`):''}
-<div class="row"><label>Số tiền trả<input data-f="pa" inputmode="numeric"></label><label>Ngày<input type="date" data-f="pd" value="${F.pd}"></label></div><button class="add pri" data-a="pay" data-i="${d.id}">Ghi một lần trả</button>
+${thumbs(d.im||[])}${d.pay.length?'<div class="mu">Lịch sử trả</div>'+o(d.pay,p=>`<div class="sp"><span>${fd(p.d)}</span><span>${money(p.a)}</span></div>${thumbs(p.im||[])}`):''}
+<div class="row"><label>Số tiền trả<input data-f="pa" inputmode="numeric"></label><label>Ngày<input type="date" data-f="pd" value="${F.pd}"></label></div><div id="imz"></div><button class="add pri" data-a="pay" data-i="${d.id}">Ghi một lần trả</button>
 <div class="btns"><button data-a="dedit" data-i="${d.id}">Sửa</button><button class="danger" data-a="ddel" data-i="${d.id}">Xoá</button><button data-a="x">Đóng</button></div>`)};
 const evw=id=>{const e=S.e.find(x=>x.id==id);if(!e)return;const d=S.d.find(x=>x.eid==id);
 M(`<h3>${lbl(e)}</h3><div class="card"><b class="${e.t} big">${e.t=='in'?'+':'−'}${money(e.a)}</b><br>Loại: ${e.t=='in'?'Thu':'Chi'}<br>Ngày: ${fd(e.date)}${e.note?'<br>Ghi chú: '+esc(e.note):''}${d?'<br>Lãi: '+(d.r?d.r+'%/'+(d.u=='y'?'năm':'tháng'):'không')+(d.due?' · Hạn '+fd(d.due):''):''}</div>
-${e.auto?'<div class="mu">Khoản này tạo tự động từ Sổ nợ, sửa hoặc xoá ở tab Sổ nợ.</div><div class="btns"><button data-a="x">Đóng</button></div>':'<div class="btns"><button data-a="de" data-i="'+id+'">Sửa</button><button class="danger" data-a="dd" data-i="'+id+'">Xoá</button><button data-a="x">Đóng</button></div>'}`)};
+${thumbs(e.im||[])}${e.auto?'<div class="mu">Khoản này tạo tự động từ Sổ nợ, sửa hoặc xoá ở tab Sổ nợ.</div><div class="btns"><button data-a="x">Đóng</button></div>':'<div class="btns"><button data-a="de" data-i="'+id+'">Sửa</button><button class="danger" data-a="dd" data-i="'+id+'">Xoá</button><button data-a="x">Đóng</button></div>'}`)};
 const gm=()=>M(`<h3>Nhóm tổng và nhóm con</h3>${o(S.g,g=>`<div class="card"><div class="sp"><b>${esc(g.n)} <span class="tag">${g.t=='in'?'Thu':'Chi'}</span></b><button class="tag danger" data-a="rg" data-i="${g.id}">Xoá</button></div>${o(g.s,s=>`<span class="chip">${esc(s.n)} <span class="danger" data-a="rs" data-i="${g.id}|${s.id}">✕</span></span>`)}<div class="sp" style="margin-top:6px"><input id="ns_${g.id}" placeholder="Thêm nhóm con"><button class="tag" data-a="as" data-i="${g.id}">+</button></div></div>`)}
 <div class="card"><b>Thêm nhóm tổng</b><input id="ng" placeholder="Tên nhóm"><select id="nt"><option value="in">Thu</option><option value="out">Chi</option></select><button class="add" data-a="ag">Thêm nhóm</button></div><button class="add" data-a="x">Đóng</button>`);
 const addE=(t,gn,note,date,a)=>{let g=S.g.find(x=>x.n==gn&&x.t==t);if(!g){g={id:uid(),n:gn,t,s:[]};S.g.push(g)}const e={id:uid(),date,t,g:g.id,s:'',a,note,auto:1};S.e.push(e);return e.id};
-const dfh=()=>`<h3>${F.id?'Sửa khoản cho mượn':'Cho mượn mới'}</h3><label>Người mượn<input data-f="who" value="${esc(F.who)}"></label><div class="row"><label>Số tiền (₫)<input data-f="a" inputmode="numeric" value="${F.a?(+F.a).toLocaleString('vi-VN'):''}"></label><label>Ngày cho mượn<input type="date" data-f="date" value="${F.date}"></label></div><div class="row"><label>Lãi (%)<input data-f="r" inputmode="decimal" value="${F.r}"></label><label>Tính theo<select data-f="u"><option value="m" ${F.u!='y'?'selected':''}>Tháng</option><option value="y" ${F.u=='y'?'selected':''}>Năm</option></select></label></div><label>Hạn trả<input type="date" data-f="due" value="${F.due}"></label><label>Ghi chú<input data-f="note" value="${esc(F.note)}"></label><div class="btns"><button data-a="x">Huỷ</button><button class="pri" data-a="sd">Lưu</button></div>`;
-const debtForm=d=>{F=d?{id:d.id,who:d.who,a:String(d.a),date:d.date,due:d.due||'',r:d.r||'',u:d.u||'m',note:d.note||''}:{who:'',a:'',date:today(),due:'',r:'',u:'m',note:''};M(dfh())};
+const dfh=()=>`<h3>${F.id?'Sửa khoản cho mượn':'Cho mượn mới'}</h3><label>Người mượn<input data-f="who" value="${esc(F.who)}"></label><div class="row"><label>Số tiền (₫)<input data-f="a" inputmode="numeric" value="${F.a?(+F.a).toLocaleString('vi-VN'):''}"></label><label>Ngày cho mượn<input type="date" data-f="date" value="${F.date}"></label></div><div class="row"><label>Lãi (%)<input data-f="r" inputmode="decimal" value="${F.r}"></label><label>Tính theo<select data-f="u"><option value="m" ${F.u!='y'?'selected':''}>Tháng</option><option value="y" ${F.u=='y'?'selected':''}>Năm</option></select></label></div><label>Hạn trả<input type="date" data-f="due" value="${F.due}"></label><label>Ghi chú<input data-f="note" value="${esc(F.note)}"></label><div id="imz"></div><div class="btns"><button data-a="x">Huỷ</button><button class="pri" data-a="sd">Lưu</button></div>`;
+const debtForm=d=>{F=d?{id:d.id,im:[...(d.im||[])],who:d.who,a:String(d.a),date:d.date,due:d.due||'',r:d.r||'',u:d.u||'m',note:d.note||''}:{im:[],who:'',a:'',date:today(),due:'',r:'',u:'m',note:''};M(dfh())};
 const A={
-tab:i=>{tab=i;render()},x:X,ne:()=>openEF(),nd:()=>debtForm(),dedit:i=>debtForm(S.d.find(x=>x.id==i)),
-sd:()=>{const a=+F.a,w=(F.who||'').trim();if(!w)return toast('Nhập tên người mượn');if(!(a>0))return toast('Nhập số tiền');if(!F.date)return toast('Chọn ngày');let d=F.id&&S.d.find(x=>x.id==F.id);if(!d){d={id:uid(),pay:[]};d.eid=addE('out','Cho vay',w+' mượn',F.date,a);S.d.push(d)}else{const e=S.e.find(x=>x.id==d.eid);if(e){e.a=a;e.date=F.date;e.note=w+' mượn'}}Object.assign(d,{who:w,a,date:F.date,due:F.due||'',r:+F.r||0,u:F.u||'m',note:F.note||''});save();X();render()},
+tab:i=>{tab=i;render()},x:X,ne:()=>openEF(),nd:()=>debtForm(),ri:i=>{F.im=F.im.filter(x=>x!=i);renderIm()},zoom:i=>{if(!UM[i])return;$('#lb').innerHTML='<img src="'+UM[i]+'">';$('#lb').hidden=false},
+bk:async()=>{try{toast('Đang tạo file...');const ids=[...allIm()],fs=[{n:'data.json',u:enc.encode(JSON.stringify(S))}];for(const id of ids){const r=await imG(id);if(r)fs.push({n:'images/'+id+'.jpg',u:new Uint8Array(await r.blob.arrayBuffer())})}const a=document.createElement('a');a.href=URL.createObjectURL(zipB(fs));a.download='so-no-backup-'+today()+'.zip';document.body.appendChild(a);a.click();a.remove();toast('Đã tạo bản sao lưu ('+ids.length+' ảnh)')}catch(e){toast('Không tạo được file sao lưu')}},
+rsy:async()=>{try{await imClr();for(const n in RS.z)if(n.startsWith('images/'))await imP({id:n.slice(7,-4),blob:new Blob([RS.z[n]],{type:'image/jpeg'})});S=RS.S;save();X();render();toast('Đã phục hồi')}catch(e){toast('Phục hồi thất bại')}},dedit:i=>debtForm(S.d.find(x=>x.id==i)),
+sd:()=>{const a=+F.a,w=(F.who||'').trim();if(!w)return toast('Nhập tên người mượn');if(!(a>0))return toast('Nhập số tiền');if(!F.date)return toast('Chọn ngày');let d=F.id&&S.d.find(x=>x.id==F.id);if(!d){d={id:uid(),pay:[]};d.eid=addE('out','Cho vay',w+' mượn',F.date,a);S.d.push(d)}else{const e=S.e.find(x=>x.id==d.eid);if(e){e.a=a;e.date=F.date;e.note=w+' mượn'}}Object.assign(d,{im:F.im||[],who:w,a,date:F.date,due:F.due||'',r:+F.r||0,u:F.u||'m',note:F.note||''});save();X();render()},
 ddel:i=>box(`<h3>Xoá khoản này?</h3><div class="mu">Các lần trả và khoản thu chi liên quan cũng bị xoá.</div><div class="btns"><button data-a="x">Huỷ</button><button class="pri danger" data-a="ddy" data-i="${i}">Xoá</button></div>`),
 ddy:i=>{const d=S.d.find(x=>x.id==i);if(d){const ids=[d.eid,...d.pay.map(p=>p.eid)];S.e=S.e.filter(e=>!ids.includes(e.id));S.d=S.d.filter(x=>x.id!=i)}save();X();render()},ft:i=>{F.t=i;F.g='';F.s='';box(ef())},
 sv:()=>{const g=G(F.g),a=+F.a;if(!g)return toast('Chọn nhóm tổng');if(!(a>0))return toast('Nhập số tiền');if(!F.date)return toast('Chọn ngày');
-let e=F.id&&S.e.find(x=>x.id==F.id);if(!e){e={id:uid()};S.e.push(e)}Object.assign(e,{date:F.date,t:F.t,g:F.g,s:F.s,a,note:F.note||''});
+let e=F.id&&S.e.find(x=>x.id==F.id);if(!e){e={id:uid()};S.e.push(e)}Object.assign(e,{date:F.date,t:F.t,g:F.g,s:F.s,a,note:F.note||'',im:F.im||[]});
 if(0){let d=S.d.find(x=>x.eid==e.id);if(!d){d={id:uid(),eid:e.id,pay:[]};S.d.push(d)}Object.assign(d,{dir:F.t=='in'?'b':'l',who:(g.s.find(x=>x.id==F.s)||{}).n||g.n,a,date:F.date,due:F.due||'',r:+F.r||0,u:F.u||'m',note:F.note||''})}else S.d=S.d.filter(x=>x.eid!=e.id);
 save();X();render()},
 ev:evw,dv,de:i=>openEF(S.e.find(x=>x.id==i)),
 dd:i=>box(`<h3>Xoá khoản này?</h3><div class="mu">Khoản nợ liên quan (nếu có) cũng bị xoá.</div><div class="btns"><button data-a="x">Huỷ</button><button class="pri danger" data-a="dy" data-i="${i}">Xoá</button></div>`),
 dy:i=>{S.e=S.e.filter(x=>x.id!=i);S.d=S.d.filter(x=>x.eid!=i);save();X();render()},
-pay:i=>{const d=S.d.find(x=>x.id==i),a=+F.pa;if(!(a>0))return toast('Nhập số tiền');d.pay.push({id:uid(),d:F.pd,a,eid:addE('in','Thu nợ',d.who+' trả nợ',F.pd,a)});save();render();dv(i)},
+pay:i=>{const d=S.d.find(x=>x.id==i),a=+F.pa;if(!(a>0))return toast('Nhập số tiền');d.pay.push({id:uid(),d:F.pd,im:F.im||[],a,eid:addE('in','Thu nợ',d.who+' trả nợ',F.pd,a)});save();render();dv(i)},
 st:i=>{st.t=i;st.g='';render()},
 sl:i=>{const x=PD[i],t=PD.reduce((a,y)=>a+y[1],0);$('#pinfo').innerHTML=`<b>${esc(x[0])}</b>: ${money(x[1])} (${(x[1]/t*100).toFixed(1)}%)`},
 gm,ag:()=>{const n=$('#ng').value.trim();if(!n)return;S.g.push({id:uid(),n,t:$('#nt').value,s:[]});save();gm()},
 as:i=>{const n=$('#ns_'+i).value.trim();if(!n)return;G(i).s.push({id:uid(),n});save();gm()},
 rg:i=>{if(S.e.some(e=>e.g==i))return toast('Nhóm đang có khoản, không xoá được');S.g=S.g.filter(g=>g.id!=i);save();gm()},
 rs:i=>{const[g,s]=i.split('|');if(S.e.some(e=>e.s==s))return toast('Nhóm con đang có khoản');G(g).s=G(g).s.filter(x=>x.id!=s);save();gm()}};
-document.addEventListener('click',e=>{if(e.target.id=='mo')return X();const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a.dataset.i)});
+document.addEventListener('click',e=>{if(e.target.closest('#lb')){$('#lb').hidden=true;return}if(e.target.id=='mo')return X();const a=e.target.closest('[data-a]');if(a&&A[a.dataset.a])A[a.dataset.a](a.dataset.i)});
 document.addEventListener('input',e=>{const t=e.target,f=t.dataset.f;if(!f||!t.closest('#mo'))return;
 if(f=='a'||f=='pa'){F[f]=t.value.replace(/\D/g,'');t.value=F[f]?(+F[f]).toLocaleString('vi-VN'):''}else F[f]=t.value;
 if(f=='g'){F.s='';box(ef())}});
-document.addEventListener('change',e=>{const q=e.target.dataset.q;if(!q)return;const v=e.target.value,n=new Date(),y=n.getFullYear();
+document.addEventListener('change',e=>{if(e.target.dataset.up!==undefined)return up(e.target);if(e.target.dataset.rs!==undefined)return rs(e.target);const q=e.target.dataset.q;if(!q)return;const v=e.target.value,n=new Date(),y=n.getFullYear();
 if(q=='pr'){if(v=='m')st.from=today().slice(0,8)+'01';if(v=='3'){const d=new Date(n.getFullYear(),n.getMonth()-3,n.getDate());st.from=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)}if(v=='y')st.from=y+'-01-01';if(v=='a')st.from='';st.to=v=='a'?'':today()}else st[q]=v;render()});
 render();
-try{if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+gc();try{if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>

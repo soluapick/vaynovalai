@@ -74,7 +74,7 @@ V.db=()=>{const ds=S.d.map(d=>({d,...calc(d)}));return`<h2>Sổ nợ (cho mượ
 V.tc=()=>{const es=[...S.e].sort((a,b)=>a.date<b.date?1:-1);return`<h2>Thu chi</h2><div class="row"><button class="add pri" data-a="ne">+ Thêm khoản</button><button class="add" data-a="gm">Quản lý nhóm</button></div>${es.length?o(es,e=>`<div class="card" data-a="ev" data-i="${e.id}"><div class="sp"><b>${lbl(e)}</b><b class="${e.t}">${e.t=='in'?'+':'−'}${money(e.a)}</b></div><div class="mu">${fd(e.date)}${e.note?' · '+esc(e.note):''}</div></div>`):'<div class="mu">Chưa có khoản nào.</div>'}`};
 const COL=['#0f766e','#2563eb','#d97706','#9333ea','#dc2626','#0891b2','#65a30d','#db2777','#4b5563','#ca8a04'];
 let PD=[];
-V.tk=()=>{const es=S.e.filter(e=>e.t==st.t&&(!st.from||e.date>=st.from)&&(!st.to||e.date<=st.to)&&(!st.g||e.g==st.g)),m={};
+V.tk=()=>{const es=S.e.filter(e=>{const d=S.d.find(x=>x.eid==e.id);return!(d&&calc(d).left<=1)}).filter(e=>e.t==st.t&&(!st.from||e.date>=st.from)&&(!st.to||e.date<=st.to)&&(!st.g||e.g==st.g)),m={};
 es.forEach(e=>{const g=G(e.g)||{n:'?',s:[]},k=st.g?((g.s.find(x=>x.id==e.s)||{}).n||'(không nhóm con)'):g.n;m[k]=(m[k]||0)+e.a});
 PD=Object.entries(m).sort((a,b)=>b[1]-a[1]);const tot=PD.reduce((a,x)=>a+x[1],0);let ang=0,pie='';
 const pt=a=>[100+90*Math.sin(a),100-90*Math.cos(a)];

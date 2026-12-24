@@ -74,6 +74,28 @@ nav button.on::after{display:none}
 .drop{display:flex;align-items:center;justify-content:center;gap:8px;padding:18px;border:2px dashed color-mix(in srgb,#2563eb 55%,var(--bd));border-radius:14px;background:color-mix(in srgb,#2563eb 7%,transparent);color:var(--tx);font-weight:600;font-size:14px;cursor:pointer;margin:10px 0 0}
 .warn{display:inline-block;padding:3px 10px;border-radius:10px;background:color-mix(in srgb,#d97706 22%,transparent);font-size:12px}
 .ft{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.ft span:first-child{font-size:20px}
+.tbw{overflow-x:hidden}.tb,.tb tbody{display:block;width:100%}
+.tb tr{display:grid;grid-template-columns:86px minmax(0,1fr) auto;column-gap:8px;row-gap:4px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--bd)}
+.tb tr:last-child{border-bottom:0}
+.tb th,.tb td{display:block;border:0!important;padding:0!important;background:none!important;white-space:nowrap}
+.tb tr:first-child{background:color-mix(in srgb,var(--tc) 18%,var(--card))}
+.tb tr:nth-child(even):not(:first-child):not(.tt){background:color-mix(in srgb,var(--tc) 5%,transparent)}
+.tb tr[data-a]:hover{background:color-mix(in srgb,var(--tc) 14%,transparent)}
+.tb tr.tt{background:color-mix(in srgb,var(--tc) 24%,var(--card))}
+.tb th:nth-child(3){display:none}
+.tb td:nth-child(2){min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tb td:nth-child(3){grid-column:1/-1;grid-row:2;color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tb td:nth-child(3):empty{display:none}
+.tb td:nth-child(4),.tb th:nth-child(4){grid-column:3;grid-row:1;text-align:right;font-size:13px}
+.tb tr.tt td:first-child{grid-column:1/3}.tb tr.tt td:last-child{grid-column:3;grid-row:1}
+.dc,.lc{white-space:nowrap}.dc{font-size:12px;padding:2px 6px}
+.box{animation:up .32s cubic-bezier(.2,.9,.3,1)}#mo{animation:fade .2s}
+.nh{position:relative;overflow:hidden;border-radius:16px;padding:16px;color:#fff;background:linear-gradient(135deg,var(--k),color-mix(in srgb,var(--k) 55%,#7c3aed));box-shadow:0 8px 20px color-mix(in srgb,var(--k) 40%,transparent);animation:pi .45s cubic-bezier(.2,.9,.3,1.2)}
+.nbg{position:absolute;right:10px;top:-4px;font-size:70px;opacity:.25;animation:wob 2.5s ease-in-out infinite}
+.nl{font-weight:600;font-size:15px;padding-right:60px}.na{font-size:26px;font-weight:800;margin:6px 0 2px;color:#fff!important}.nd{opacity:.9;font-size:13px}
+.nq{margin:14px 0;padding:14px 16px;border-radius:14px;border-left:5px solid var(--k);background:color-mix(in srgb,var(--k) 9%,var(--card));font-size:16px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;animation:fi .5s .15s ease backwards}
+@keyframes pi{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}@keyframes fi{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}@keyframes wob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) scale(1.08)}}@keyframes up{from{transform:translateY(60px);opacity:.6}to{transform:none;opacity:1}}@keyframes fade{from{opacity:0}to{opacity:1}}
+nav{left:0;right:0;bottom:0;transform:none;width:100%;max-width:none;padding:8px max(10px,calc((100% - 560px)/2)) calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--bd);border-radius:22px 22px 0 0;background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 -6px 20px #0002}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:#222;color:#fff;padding:8px 14px;border-radius:8px;z-index:20}
 </style>
 </head>
@@ -181,8 +203,10 @@ dd:i=>box(`<h3>Xoá khoản này?</h3><div class="mu">Khoản nợ liên quan (n
 dy:i=>{S.e=S.e.filter(x=>x.id!=i);S.d=S.d.filter(x=>x.eid!=i);save();X();render()},
 pay:i=>{const d=S.d.find(x=>x.id==i),a=+F.pa;if(!(a>0))return toast('Nhập số tiền');d.pay.push({id:uid(),d:F.pd,im:F.im||[],a,eid:addE('in','Thu nợ',d.who+' trả nợ',F.pd,a,d.lb)});save();render();dv(i)},
 st:i=>{st.t=i;st.g='';render()},
-tot:()=>{const l=PA.slice().sort((a,b)=>a.date<b.date?1:-1),sum=l.reduce((a,e)=>a+e.a,0),c=st.t=='in'?'var(--in)':'var(--out)';M(`<h3>${st.t=='in'?'📈 Các khoản thu':'📉 Các khoản chi'}</h3><div class="mu">${l.length} khoản · tổng <b>${money(sum)}</b></div><div class="tbw" style="overflow-x:auto"><table class="tb" style="--tc:${c}"><tr><th>Ngày</th><th>Khoản</th><th>Ghi chú</th><th>Số tiền</th></tr>${o(l,e=>`<tr data-a="ev" data-i="${e.id}"><td><span class="dc">${fd(e.date)}</span></td><td>${lbl(e)}</td><td>${esc(e.note||'')}</td><td class="${e.t}">${money(e.a)}</td></tr>`)}<tr class="tt"><td colspan="3">Tổng</td><td>${money(sum)}</td></tr></table></div><button class="add" data-a="x">Đóng</button>`)},
-sl:i=>{const x=PD[i],l=(PE[x[0]]||[]).slice().sort((a,b)=>a.date<b.date?1:-1);M(`<h3><i class="dot" style="background:${x[2]}"></i>${esc(x[0])}</h3><div class="mu">${l.length} khoản · tổng <b>${money(x[1])}</b></div><div class="tbw" style="overflow-x:auto"><table class="tb" style="--tc:${x[2]}"><tr><th>Ngày</th><th>Nhãn</th><th>Ghi chú</th><th>Số tiền</th></tr>${o(l,e=>`<tr data-a="ev" data-i="${e.id}"><td><span class="dc">${fd(e.date)}</span></td><td>${(()=>{const n=((G(e.g)||{s:[]}).s.find(y=>y.id==e.s)||{}).n;return n?'<span class="lc">'+esc(n)+'</span>':''})()}</td><td>${esc(e.note||'')}</td><td class="${e.t}">${money(e.a)}</td></tr>`)}<tr class="tt"><td colspan="3">Tổng</td><td>${money(x[1])}</td></tr></table></div><button class="add" data-a="x">Đóng</button>`)},
+nt:i=>{const e=S.e.find(x=>x.id==i);if(!e)return;const c=ecol(e);M(`<div class="nh" style="--k:${c}"><span class="nbg">📝</span><div class="nl">${lbl(e)}</div><div class="na">${e.t=='in'?'+':'−'}${money(e.a)}</div><div class="nd">📅 ${fd(e.date)}</div></div><div class="nq" style="--k:${c}">${esc(e.note)}</div><div class="btns"><button data-a="nc" data-i="${i}">📋 Sao chép</button><button data-a="ev" data-i="${i}">Mở khoản</button><button class="pri" data-a="x">Đóng</button></div>`)},
+nc:i=>{const e=S.e.find(x=>x.id==i);try{navigator.clipboard.writeText(e.note).then(()=>toast('Đã sao chép ghi chú'),()=>toast('Không sao chép được'))}catch(x){toast('Không sao chép được')}},
+tot:()=>{const l=PA.slice().sort((a,b)=>a.date<b.date?1:-1),sum=l.reduce((a,e)=>a+e.a,0),c=st.t=='in'?'var(--in)':'var(--out)';M(`<h3>${st.t=='in'?'📈 Các khoản thu':'📉 Các khoản chi'}</h3><div class="mu">${l.length} khoản · tổng <b>${money(sum)}</b></div><div class="tbw" style="overflow-x:auto"><table class="tb" style="--tc:${c}"><tr><th>Ngày</th><th>Khoản</th><th>Ghi chú</th><th>Số tiền</th></tr>${o(l,e=>`<tr data-a="ev" data-i="${e.id}"><td><span class="dc">${fd(e.date)}</span></td><td>${lbl(e)}</td><td class="nt"${e.note?` data-a="nt" data-i="${e.id}"`:''}>${e.note?'📝 '+esc(e.note):''}</td><td class="${e.t}">${money(e.a)}</td></tr>`)}<tr class="tt"><td colspan="3">Tổng</td><td>${money(sum)}</td></tr></table></div><button class="add" data-a="x">Đóng</button>`)},
+sl:i=>{const x=PD[i],l=(PE[x[0]]||[]).slice().sort((a,b)=>a.date<b.date?1:-1);M(`<h3><i class="dot" style="background:${x[2]}"></i>${esc(x[0])}</h3><div class="mu">${l.length} khoản · tổng <b>${money(x[1])}</b></div><div class="tbw" style="overflow-x:auto"><table class="tb" style="--tc:${x[2]}"><tr><th>Ngày</th><th>Nhãn</th><th>Ghi chú</th><th>Số tiền</th></tr>${o(l,e=>`<tr data-a="ev" data-i="${e.id}"><td><span class="dc">${fd(e.date)}</span></td><td>${(()=>{const n=((G(e.g)||{s:[]}).s.find(y=>y.id==e.s)||{}).n;return n?'<span class="lc">'+esc(n)+'</span>':''})()}</td><td class="nt"${e.note?` data-a="nt" data-i="${e.id}"`:''}>${e.note?'📝 '+esc(e.note):''}</td><td class="${e.t}">${money(e.a)}</td></tr>`)}<tr class="tt"><td colspan="3">Tổng</td><td>${money(x[1])}</td></tr></table></div><button class="add" data-a="x">Đóng</button>`)},
 gm,ag:()=>{const n=$('#ng').value.trim();if(!n)return;S.g.push({id:uid(),n,t:$('#nt').value,c:COL[S.g.length%10],s:[]});save();gm()},
 as:i=>{const n=$('#ns_'+i).value.trim();if(!n)return;G(i).s.push({id:uid(),n});save();gm()},
 rg:i=>{if(S.e.some(e=>e.g==i))return toast('Nhóm đang có khoản, không xoá được');S.g=S.g.filter(g=>g.id!=i);save();gm()},
